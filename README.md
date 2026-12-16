@@ -11,6 +11,10 @@ AP setup (hostapd + dnsmasq) with all defaults compiled into the program.
 - Needs no config files, no `/etc`, no `/usr/sbin/hostapd`, no unpacking.
   It can run as PID 1 on a disk that contains only this binary; when PID 1 it
   mounts `devtmpfs`/`proc`/`sysfs` on `/dev`, `/proc`, `/sys` itself.
+- If `/etc/NetworkManager/conf.d/99-unmanaged-wlan0.conf` is missing, it is
+  created automatically (`wlan0`/`br0`/`usb0`/`usb1` unmanaged by
+  NetworkManager) and NetworkManager is asked to reload (`systemctl reload
+  NetworkManager`, best effort), so NM does not fight hostapd over `wlan0`.
 
 ## Upstream submodules + patches
 

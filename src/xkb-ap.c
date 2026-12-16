@@ -9,6 +9,7 @@
 #define _GNU_SOURCE
 #include <arpa/inet.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <net/if.h>
 #include <signal.h>
 #include <stdio.h>
@@ -26,6 +27,17 @@
 #define AP_IFACE "wlan0"
 #define AP_ADDR "10.1.1.1"
 #define AP_MASK "255.255.255.0"
+#define NM_UNMANAGED_CONF "/etc/NetworkManager/conf.d/99-unmanaged-wlan0.conf"
+
+/*
+ * Keep NetworkManager from touching wlan0 while we run hostapd on it.
+ * br0/usb0/usb1 are included as well so this drop-in is safe even if it
+ * replaces the distribution's own unmanaged-devices list.
+ */
+static const char nm_unmanaged_conf[] =
+	"[keyfile]\n"
+	"unmanaged-devices=interface-name:wlan0;interface-name:br0;"
+	"interface-name:usb0;interface-name:usb1\n";
 
 extern int hostapd_main(int argc, char *argv[]);
 extern int dnsmasq_main(int argc, char **argv);
@@ -223,6 +235,92 @@ static void wait_or_kill(pid_t hpid, int h_alive, pid_t dpid, int d_alive,
 	}
 }
 
+static int mkdir_p(const char *path)
+{
+	char tmp[256];
+	size_t len = strlen(path);
+	char *p;
+
+	if (len == 0 || len >= sizeof(tmp)) {
+		errno = ENAMETOOLONG;
+		return -1;
+	}
+	memcpy(tmp, path, len + 1);
+	if (tmp[len - 1] == '/')
+		tmp[len - 1] = '\0';
+
+	for (p = tmp + 1; *p; p++) {
+		if (*p == '/') {
+			*p = '\0';
+			if (mkdir(tmp, 0755) < 0 && errno != EEXIST)
+				return -1;
+			*p = '/';
+		}
+	}
+	if (mkdir(tmp, 0755) < 0 && errno != EEXIST)
+		return -1;
+	return 0;
+}
+
+static void ensure_nm_unmanaged(void)
+{
+	int fd;
+	size_t off, len;
+	pid_t pid;
+	int st;
+
+	if (access(NM_UNMANAGED_CONF, F_OK) == 0)
+		return;
+
+	if (mkdir_p("/etc/NetworkManager/conf.d") < 0) {
+		fprintf(stderr, "xkb-ap: mkdir NetworkManager conf.d: %s\n",
+			strerror(errno));
+		return;
+	}
+	fd = open(NM_UNMANAGED_CONF, O_WRONLY | O_CREAT | O_EXCL, 0644);
+	if (fd < 0) {
+		if (errno != EEXIST)
+			fprintf(stderr, "xkb-ap: create %s: %s\n",
+				NM_UNMANAGED_CONF, strerror(errno));
+		return;
+	}
+	len = sizeof(nm_unmanaged_conf) - 1;
+	for (off = 0; off < len; ) {
+		ssize_t n = write(fd, nm_unmanaged_conf + off, len - off);
+		if (n < 0) {
+			if (errno == EINTR)
+				continue;
+			fprintf(stderr, "xkb-ap: write %s: %s\n",
+				NM_UNMANAGED_CONF, strerror(errno));
+			close(fd);
+			return;
+		}
+		off += (size_t) n;
+	}
+	close(fd);
+	fprintf(stderr, "xkb-ap: created %s\n", NM_UNMANAGED_CONF);
+
+	/* Best effort: apply immediately if NetworkManager is already running. */
+	pid = fork();
+	if (pid == 0) {
+		int nul = open("/dev/null", O_RDWR);
+		if (nul >= 0) {
+			dup2(nul, STDIN_FILENO);
+			dup2(nul, STDOUT_FILENO);
+			dup2(nul, STDERR_FILENO);
+			if (nul > STDERR_FILENO)
+				close(nul);
+		}
+		execlp("systemctl", "systemctl", "reload", "NetworkManager",
+		       (char *) NULL);
+		execlp("nmcli", "nmcli", "general", "reload", (char *) NULL);
+		_exit(127);
+	}
+	if (pid > 0)
+		while (waitpid(pid, &st, 0) < 0 && errno == EINTR)
+			;
+}
+
 int main(void)
 {
 	pid_t hpid, dpid;
@@ -231,6 +329,7 @@ int main(void)
 
 	setvbuf(stderr, NULL, _IONBF, 0);
 	mount_minimal_fs();
+	ensure_nm_unmanaged();
 	install_stop_handlers();
 
 	if (net_setup() < 0)

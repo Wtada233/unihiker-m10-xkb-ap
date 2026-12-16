@@ -15,15 +15,16 @@ RUN apk add --no-cache \
         autoconf automake libtool pkgconf bison flex \
         curl tar
 
-WORKDIR /src
-COPY . .
-
 # Cross toolchain is only fetched when an aarch64 target is requested.
+# Keep this layer before COPY so source changes do not re-download it.
 RUN case " $XKB_TARGETS " in \
         *" aarch64 "*) \
             curl -fsSL https://musl.cc/aarch64-linux-musl-cross.tgz \
                 | tar -xz -C /opt ;; \
     esac
+
+WORKDIR /src
+COPY . .
 
 RUN set -eu; \
     mkdir -p /out; \
