@@ -1,0 +1,9 @@
+[submodule "hostapd"]
+	path = hostapd
+	url = https://git.w1.fi/hostap.git
+[submodule "dnsmasq"]
+	path = dnsmasq
+	url = https://thekelleys.org.uk/git/dnsmasq.git
+[submodule "third_party/libnl"]
+	path = third_party/libnl
+	url = https://github.com/thom311/libnl.git

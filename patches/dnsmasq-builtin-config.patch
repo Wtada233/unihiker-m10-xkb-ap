@@ -1,0 +1,64 @@
+diff --git a/src/option.c b/src/option.c
+index 274732f..eb66493 100644
+--- a/src/option.c
++++ b/src/option.c
+@@ -16,6 +16,7 @@
+ 
+ /* define this to get facilitynames */
+ #define SYSLOG_NAMES
++#define _GNU_SOURCE
+ #include "dnsmasq.h"
+ #include <setjmp.h>
+ 
+@@ -5949,6 +5950,25 @@ void reread_dhcp(void)
+ }
+ #endif
+ 
++/*
++ * xkb-ap fork: built-in soft-router AP configuration (originally
++ * /etc/dnsmasq.conf + /etc/dnsmasq.d/wlan0-ap.conf on the UNIHIKER board).
++ * "no-daemon" also makes dnsmasq stay in the foreground and skip the
++ * privilege drop / pid-file / /dev/null redirection, so the single binary
++ * works as init with no /etc, /var or /proc on disk.
++ */
++static const char dnsmasq_builtin_conf[] =
++  "interface=wlan0\n"
++  "bind-interfaces\n"
++  "dhcp-range=10.1.1.10,10.1.1.200,255.255.255.0,12h\n"
++  "dhcp-option=3,10.1.1.1\n"
++  "dhcp-option=6,10.1.1.1\n"
++  "no-resolv\n"
++  "no-hosts\n"
++  "log-dhcp\n"
++  "no-daemon\n"
++  "leasefile-ro\n";
++
+ void read_opts(int argc, char **argv, char *compile_opts)
+ {
+   size_t argbuf_size = 300;
+@@ -5973,7 +5993,8 @@ void read_opts(int argc, char **argv, char *compile_opts)
+   daemon->default_resolv.is_default = 1;
+   daemon->default_resolv.name = RESOLVFILE;
+   daemon->resolv_files = &daemon->default_resolv;
+-  daemon->username = CHUSER;
++  /* xkb-ap fork: do not require an /etc/passwd entry ("nobody") at startup */
++  daemon->username = NULL;
+   daemon->runfile =  RUNFILE;
+   daemon->dhcp_max = MAXLEASES;
+   daemon->tftp_max = TFTP_MAX_CONNECTIONS;
+@@ -6091,7 +6112,14 @@ void read_opts(int argc, char **argv, char *compile_opts)
+       free(conffile);
+     }
+   else
+-    one_file(CONFFILE, LOPT_CONF_OPT);
++    {
++      FILE *builtin_f = fmemopen((void *) dnsmasq_builtin_conf,
++                                 sizeof(dnsmasq_builtin_conf) - 1, "r");
++      if (!builtin_f)
++        die(_("cannot open built-in configuration"), NULL, EC_FILE);
++      read_file("builtin", builtin_f, 0, 0);
++      fclose(builtin_f);
++    }
+ 
+   /* Add TXT records if wanted */
+ #ifndef NO_ID

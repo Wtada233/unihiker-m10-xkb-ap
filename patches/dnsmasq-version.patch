@@ -1,0 +1,7 @@
+diff --git a/VERSION b/VERSION
+index 998eb1f..e7acdae 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-$Format:%d$
++2.93

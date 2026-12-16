@@ -15,12 +15,12 @@ ARCH="${XKB_ARCH:-x86_64}"
 case "$ARCH" in
   x86_64)
     CC="${XKB_CC:-$ROOT/tools/musl-gcc}"
-    HOST=x86_64-linux-musl
+    HOST="${XKB_HOST:-x86_64-linux-musl}"
     OUT="$ROOT/build/xkb-ap"
     ;;
   aarch64)
     CC="${XKB_CC:-/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/bin/aarch64-linux-musl-gcc}"
-    HOST=aarch64-linux-musl
+    HOST="${XKB_HOST:-aarch64-linux-musl}"
     OUT="$ROOT/build/xkb-ap-aarch64"
     ;;
   *)
@@ -41,6 +41,35 @@ else
     OBJCOPY=objcopy
 fi
 
+# Submodules are pinned at upstream release commits; local changes live in
+# patches/ and are applied to the submodule working trees at build time.
+if [ ! -f hostapd/hostapd/main.c ] || [ ! -f dnsmasq/src/option.c ] || \
+   [ ! -f "$LIBNL/configure.ac" ]; then
+    echo "==> initializing git submodules"
+    git -C "$ROOT" submodule update --init hostapd dnsmasq third_party/libnl
+fi
+
+apply_patch() {
+    repo="$1"
+    patch="$2"
+    if [ ! -f "$ROOT/$patch" ]; then
+        return 0
+    fi
+    if git -C "$ROOT/$repo" apply --reverse --check "$ROOT/$patch" \
+        >/dev/null 2>&1; then
+        echo "==> patch already applied: $patch"
+    else
+        echo "==> applying $patch to $repo"
+        git -C "$ROOT/$repo" apply "$ROOT/$patch"
+    fi
+}
+for p in "$ROOT"/patches/hostapd-*.patch; do
+    [ -f "$p" ] && apply_patch hostapd "patches/$(basename "$p")"
+done
+for p in "$ROOT"/patches/dnsmasq-*.patch; do
+    [ -f "$p" ] && apply_patch dnsmasq "patches/$(basename "$p")"
+done
+
 mkdir -p build
 PREV_ARCH=""
 [ -f build/.arch ] && PREV_ARCH=$(cat build/.arch)
@@ -59,6 +88,9 @@ echo "==> libnl ($ARCH)"
 if [ ! -f "$LIBNL/lib/.libs/libnl-3.a" ]; then
     (
         cd "$LIBNL"
+        if [ ! -f configure ]; then
+            autoreconf -fi
+        fi
         if [ ! -f Makefile ]; then
             ./configure --host="$HOST" --disable-shared \
                 --enable-static --disable-cli --disable-manpages \

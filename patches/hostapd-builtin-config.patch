@@ -1,0 +1,58 @@
+diff --git a/hostapd/config_file.c b/hostapd/config_file.c
+index aa5d8a2..8625077 100644
+--- a/hostapd/config_file.c
++++ b/hostapd/config_file.c
+@@ -6,6 +6,7 @@
+  * See README for more details.
+  */
+ 
++#define _GNU_SOURCE
+ #include "utils/includes.h"
+ #ifndef CONFIG_NATIVE_WINDOWS
+ #include <grp.h>
+@@ -5243,6 +5244,30 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+  * @fname: Configuration file name (including path, if needed)
+  * Returns: Allocated configuration data structure
+  */
++/*
++ * xkb-ap fork: built-in soft-router AP configuration (originally
++ * /etc/hostapd/hostapd.conf on the UNIHIKER board).  No configuration file
++ * is read at runtime; the same parser still processes these defaults so all
++ * derived fields and validation stay consistent with upstream hostapd.
++ */
++static const char hostapd_builtin_conf[] =
++	"interface=wlan0\n"
++	"driver=nl80211\n"
++	"ssid=xkbconnect-0ebf11ff\n"
++	"hw_mode=g\n"
++	"channel=6\n"
++	"country_code=CN\n"
++	"ieee80211n=1\n"
++	"wmm_enabled=1\n"
++	"beacon_int=100\n"
++	"dtim_period=2\n"
++	"auth_algs=1\n"
++	"ignore_broadcast_ssid=0\n"
++	"wpa=2\n"
++	"wpa_key_mgmt=WPA-PSK\n"
++	"rsn_pairwise=CCMP\n"
++	"wpa_passphrase=xkbconnect\n";
++
+ struct hostapd_config * hostapd_config_read(const char *fname)
+ {
+ 	struct hostapd_config *conf;
+@@ -5252,10 +5277,11 @@ struct hostapd_config * hostapd_config_read(const char *fname)
+ 	int errors = 0;
+ 	size_t i;
+ 
+-	f = fopen(fname, "r");
++	(void) fname;
++	f = fmemopen((void *) hostapd_builtin_conf,
++		     sizeof(hostapd_builtin_conf) - 1, "r");
+ 	if (f == NULL) {
+-		wpa_printf(MSG_ERROR, "Could not open configuration file '%s' "
+-			   "for reading.", fname);
++		wpa_printf(MSG_ERROR, "Could not open built-in configuration");
+ 		return NULL;
+ 	}
+ 
