@@ -1,0 +1,5 @@
+#!/bin/sh
+# Wrapper: host GCC targeting static x86_64 musl using the libc.a/headers from sda3.
+MUSL_ROOT="${MUSL_ROOT:-/mnt/sda3/usr/lib/musl}"
+dir="$(cd "$(dirname "$0")" && pwd)"
+exec gcc "$@" -fno-link-libatomic -specs "$dir/musl-gcc.specs"

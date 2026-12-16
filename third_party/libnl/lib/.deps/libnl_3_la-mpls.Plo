@@ -1,0 +1,95 @@
+lib/libnl_3_la-mpls.lo: lib/mpls.c \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdc-predef.h \
+ include/nl-default.h include/config.h include/base/nl-base-utils.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/byteswap.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/features.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdint.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/alltypes.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/stdint.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdlib.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/alloca.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdarg.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/limits.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/limits.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/inttypes.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/assert.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/unistd.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/posix.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/errno.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/errno.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/string.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/strings.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdbool.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/netinet/in.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/sys/socket.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/socket.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/arpa/inet.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/pthread.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/sched.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/time.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdio.h \
+ include/linux-private/linux/mpls.h include/linux-private/linux/types.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/types.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/types.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/int-ll64.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/bitsperlong.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/bitsperlong.h \
+ include/linux-private/linux/posix_types.h \
+ include/linux-private/linux/stddef.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/posix_types.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/posix_types.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/byteorder.h \
+ include/linux-private/linux/byteorder/little_endian.h \
+ include/linux-private/linux/swab.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/swab.h \
+ /home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/swab.h \
+ include/netlink/netlink-compat.h lib/mpls.h
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdc-predef.h:
+include/nl-default.h:
+include/config.h:
+include/base/nl-base-utils.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/byteswap.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/features.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdint.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/alltypes.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/stdint.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdlib.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/alloca.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdarg.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/limits.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/limits.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/inttypes.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/assert.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/unistd.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/posix.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/errno.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/errno.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/string.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/strings.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdbool.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/netinet/in.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/sys/socket.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/bits/socket.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/arpa/inet.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/pthread.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/sched.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/time.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/stdio.h:
+include/linux-private/linux/mpls.h:
+include/linux-private/linux/types.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/types.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/types.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/int-ll64.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/bitsperlong.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/bitsperlong.h:
+include/linux-private/linux/posix_types.h:
+include/linux-private/linux/stddef.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/posix_types.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/posix_types.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/byteorder.h:
+include/linux-private/linux/byteorder/little_endian.h:
+include/linux-private/linux/swab.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm/swab.h:
+/home/LankeOS/work/toolchains/aarch64-linux-musl-cross/aarch64-linux-musl/include/asm-generic/swab.h:
+include/netlink/netlink-compat.h:
+lib/mpls.h:
