@@ -12,6 +12,7 @@
 #include <fcntl.h>
 #include <net/if.h>
 #include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -250,14 +251,83 @@ static int mkdir_p(const char *path)
 	return 0;
 }
 
+
+static int read_machine_id(char *buf, size_t len)
+{
+	static const char *paths[] = {
+		"/etc/machine-id",
+		"/var/lib/dbus/machine-id",
+	};
+	size_t i;
+
+	for (i = 0; i < sizeof(paths) / sizeof(paths[0]); i++) {
+		FILE *f = fopen(paths[i], "r");
+		char *p;
+		size_t n;
+
+		if (!f)
+			continue;
+		if (!fgets(buf, len, f)) {
+			fclose(f);
+			continue;
+		}
+		fclose(f);
+		p = buf;
+		while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+			p++;
+		n = strlen(p);
+		while (n > 0 && (p[n - 1] == '\r' || p[n - 1] == '\n' ||
+				 p[n - 1] == ' ' || p[n - 1] == '\t'))
+			p[--n] = '\0';
+		if (n > 0) {
+			memmove(buf, p, n + 1);
+			return 0;
+		}
+	}
+	return -1;
+}
+
+static void get_ap_ssid(char *out, size_t out_len)
+{
+	char mid[128];
+
+	if (read_machine_id(mid, sizeof(mid)) == 0) {
+		uint32_t h = 2166136261u;
+		const unsigned char *p = (const unsigned char *)mid;
+
+		for (; *p; p++) {
+			h ^= *p;
+			h *= 16777619u;
+		}
+		snprintf(out, out_len, "xkbconnect-%08x", (unsigned int) h);
+	} else {
+		snprintf(out, out_len, "xkbconnect-00000000");
+	}
+}
+
+static void publish_ap_ssid(const char *ssid)
+{
+	FILE *f = fopen("/run/xkb-ap.ssid", "w");
+
+	if (!f)
+		return;
+	fprintf(f, "%s\n", ssid);
+	fclose(f);
+}
+
 int main(void)
 {
 	pid_t hpid, dpid;
 	int h_alive, d_alive;
 	int status, ret = 0;
 
+	char ap_ssid[64];
+
 	setvbuf(stderr, NULL, _IONBF, 0);
 	mount_minimal_fs();
+	get_ap_ssid(ap_ssid, sizeof(ap_ssid));
+	setenv("XKB_AP_SSID", ap_ssid, 1);
+	publish_ap_ssid(ap_ssid);
 	install_stop_handlers();
 
 	if (net_setup() < 0)
@@ -279,8 +349,8 @@ int main(void)
 	}
 	h_alive = d_alive = 1;
 
-	fprintf(stderr, "xkb-ap: AP up on %s (%s/%s, ssid=xkbconnect-0ebf11ff)\n",
-		AP_IFACE, AP_ADDR, AP_MASK);
+	fprintf(stderr, "xkb-ap: AP up on %s (%s/%s, ssid=%s)\n",
+		AP_IFACE, AP_ADDR, AP_MASK, ap_ssid);
 
 	while (h_alive || d_alive) {
 		pid_t p;

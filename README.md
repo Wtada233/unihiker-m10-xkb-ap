@@ -4,7 +4,9 @@ Single self-contained static binary that reproduces the UNIHIKER soft-router
 AP setup (hostapd + dnsmasq) with all defaults compiled into the program.
 
 - Starting `xkb-ap` brings up the AP on `wlan0`: `10.1.1.1/24`, SSID
-  `xkbconnect-0ebf11ff`, WPA2-PSK `xkbconnect`, channel 6, country CN,
+  `xkbconnect-<8hex>` auto-derived from `/etc/machine-id` (FNV-1a 32-bit,
+  fixed per machine; written to `/run/xkb-ap.ssid`), WPA2-PSK `xkbconnect`,
+  channel 6, country CN,
   11n/WMM, DHCP `10.1.1.10-10.1.1.200/24` (gateway + DNS = `10.1.1.1`).
 - Stopping `xkb-ap` (SIGINT/SIGTERM/SIGQUIT) stops hostapd and dnsmasq and
   tears the interface down (`SIOCSIFADDR 0.0.0.0`, link down).
@@ -84,7 +86,7 @@ hostapd:
 ```
 interface=wlan0
 driver=nl80211
-ssid=xkbconnect-0ebf11ff
+ssid=xkbconnect-0ebf11ff  # replaced at runtime by XKB_AP_SSID (machine-id hash)
 hw_mode=g
 channel=6
 country_code=CN

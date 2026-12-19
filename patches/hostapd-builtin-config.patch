@@ -1,5 +1,4 @@
 diff --git a/hostapd/config_file.c b/hostapd/config_file.c
-index aa5d8a2..8625077 100644
 --- a/hostapd/config_file.c
 +++ b/hostapd/config_file.c
 @@ -6,6 +6,7 @@
@@ -10,7 +9,7 @@ index aa5d8a2..8625077 100644
  #include "utils/includes.h"
  #ifndef CONFIG_NATIVE_WINDOWS
  #include <grp.h>
-@@ -5243,6 +5244,30 @@ static int hostapd_config_fill(struct hostapd_config *conf,
+@@ -5243,6 +5244,30 @@
   * @fname: Configuration file name (including path, if needed)
   * Returns: Allocated configuration data structure
   */
@@ -41,7 +40,7 @@ index aa5d8a2..8625077 100644
  struct hostapd_config * hostapd_config_read(const char *fname)
  {
  	struct hostapd_config *conf;
-@@ -5252,10 +5277,11 @@ struct hostapd_config * hostapd_config_read(const char *fname)
+@@ -5252,10 +5277,11 @@
  	int errors = 0;
  	size_t i;
  
@@ -55,4 +54,28 @@ index aa5d8a2..8625077 100644
 +		wpa_printf(MSG_ERROR, "Could not open built-in configuration");
  		return NULL;
  	}
+ 
+@@ -5309,6 +5335,23 @@
+ 
+ 	fclose(f);
+ 
++	{
++		const char *xkb_ssid = getenv("XKB_AP_SSID");
++		if (xkb_ssid && *xkb_ssid) {
++			size_t xkb_ssid_len = os_strlen(xkb_ssid);
++			if (xkb_ssid_len > 0 && xkb_ssid_len <= SSID_MAX_LEN) {
++				for (i = 0; i < conf->num_bss; i++) {
++					struct hostapd_ssid *ssid = &conf->bss[i]->ssid;
++					os_memset(ssid->ssid, 0, sizeof(ssid->ssid));
++					os_memcpy(ssid->ssid, xkb_ssid, xkb_ssid_len);
++					ssid->ssid_len = xkb_ssid_len;
++					ssid->ssid_set = 1;
++					ssid->short_ssid = ieee80211_crc32(ssid->ssid, ssid->ssid_len);
++				}
++			}
++		}
++	}
++
+ 	for (i = 0; i < conf->num_bss; i++)
+ 		hostapd_set_security_params(conf->bss[i], 1);
  
