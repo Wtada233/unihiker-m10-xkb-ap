@@ -11,7 +11,7 @@ FROM alpine:3.22 AS builder
 ARG XKB_TARGETS="x86_64 aarch64"
 
 RUN apk add --no-cache \
-        build-base linux-headers git \
+        build-base linux-headers git patch \
         autoconf automake libtool pkgconf bison flex \
         curl tar
 
